@@ -11,7 +11,6 @@ public class CreateProductRequest {
     private String productDescription;
     private int productStock;
     private BigDecimal productPrice;
-    private String productImage;
     private UUID categoryId;
 }
 

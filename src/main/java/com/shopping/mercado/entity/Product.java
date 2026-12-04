@@ -7,7 +7,9 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UuidGenerator;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
 
 @Entity
@@ -21,31 +23,32 @@ public class Product {
     @Id
     @GeneratedValue
     @UuidGenerator
-    private UUID productId;
+    private UUID id;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "seller_id", nullable = false)
     private Seller seller;
 
     @NotBlank
-    private String productName;
+    private String name;
 
-    private String productDescription;
+    private String description;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "product_category_id", nullable = false)
     @NotNull
-    private Category productCategory;
+    private Category category;
 
     @Min(0)
-    private int productStock;
+    private int stock;
 
     @PositiveOrZero
-    private BigDecimal productPrice;
+    private BigDecimal price;
 
     @NotBlank
-    private String productImage;
+    @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<ProductImages> image;
 
     @CreationTimestamp
-    private LocalDate productDate;
+    private Instant createdAt;
 }

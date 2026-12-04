@@ -9,5 +9,5 @@ import java.util.UUID;
 
 @Repository
 public interface ProductRepository extends JpaRepository<Product, UUID> {
-    Optional<Product> findProductByProductName(String productName);
+    Optional<Product> findProductByName(String name);
 }

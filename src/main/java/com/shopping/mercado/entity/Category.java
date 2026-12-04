@@ -30,6 +30,6 @@ public class Category {
     @Column(name = "category_description", nullable = false)
     private String categoryDescription;
 
-    @OneToMany(mappedBy = "productCategory", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "category", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     private List<Product> products;
 }

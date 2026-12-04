@@ -26,10 +26,9 @@ public class OrderMapper {
         );
         response.setOrderItems(order.getOrderItems().stream().map(item -> {
             OrderItemResponse itemResponse = new OrderItemResponse();
-            itemResponse.setProductId(item.getProduct().getProductId());
-            itemResponse.setProductName(item.getProduct().getProductName());
+            itemResponse.setProductId(item.getProduct().getId());
+            itemResponse.setProductName(item.getProduct().getName());
             itemResponse.setQuantity(item.getQuantity());
-            itemResponse.setProductImage(item.getProduct().getProductImage());
             itemResponse.setPriceAtPurchase(item.getPriceAtPurchase());
             itemResponse.setSubtotal(item.getPriceAtPurchase().multiply(BigDecimal.valueOf(item.getQuantity())));
             return itemResponse;

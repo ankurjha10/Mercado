@@ -3,7 +3,6 @@ package com.shopping.mercado.service;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.cache.annotation.CacheEvict;
-import org.springframework.cache.annotation.CachePut;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -41,7 +40,7 @@ public class CategoryService {
         res.categoryDescription = c.getCategoryDescription();
         res.products = c.getProducts()
                 .stream()
-                .map(Product::getProductId)
+                .map(Product::getId)
                 .toList();
         return res;
     }

@@ -1,9 +1,7 @@
 package com.shopping.mercado.service;
 
 import com.shopping.mercado.dto.order.CheckoutRequest;
-import com.shopping.mercado.dto.order.OrderItemResponse;
 import com.shopping.mercado.dto.order.OrderResponse;
-import com.shopping.mercado.dto.order.OrderStatusUpdateRequest;
 import com.shopping.mercado.entity.*;
 import com.shopping.mercado.repository.AddressRepository;
 import com.shopping.mercado.repository.CartRepository;
@@ -66,7 +64,7 @@ public class OrderService {
                     .order(orders)
                     .product(cartItem.getProduct())
                     .quantity(cartItem.getQuantity())
-                    .priceAtPurchase(cartItem.getProduct().getProductPrice())
+                    .priceAtPurchase(cartItem.getProduct().getPrice())
                     .build();
 
             orderItems.add(items);
@@ -130,7 +128,7 @@ public class OrderService {
         // Restore stock
         for (OrderItems item : order.getOrderItems()) {
             Product product = item.getProduct();
-            product.setProductStock(product.getProductStock() + item.getQuantity());
+            product.setStock(product.getStock() + item.getQuantity());
             productRepository.save(product);
         }
 
@@ -151,12 +149,12 @@ public class OrderService {
         //Checking Stock Availability
         for (CartItem cartItem : cartItemList){
             Product product = cartItem.getProduct();
-            if (product.getProductStock() < cartItem.getQuantity()){
-                throw new RuntimeException("Insufficient stock for product: " + product.getProductName());
+            if (product.getStock() < cartItem.getQuantity()){
+                throw new RuntimeException("Insufficient stock for product: " + product.getName());
             }
             else {
                 // Reduce the stock
-                product.setProductStock(product.getProductStock() - cartItem.getQuantity());
+                product.setStock(product.getStock() - cartItem.getQuantity());
                 productRepository.save(product);
             }
         }

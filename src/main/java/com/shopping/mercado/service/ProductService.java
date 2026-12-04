@@ -35,24 +35,22 @@ public class ProductService {
 
     private ProductListResponse toListResponse(Product p) {
         ProductListResponse res = new ProductListResponse();
-        res.productId = p.getProductId();
-        res.productName = p.getProductName();
-        res.productPrice = p.getProductPrice();
-        res.productImage = p.getProductImage();
-        res.productCategory = p.getProductCategory().getCategoryName();
+        res.productId = p.getId();
+        res.productName = p.getName();
+        res.productPrice = p.getPrice();
+        res.productCategory = p.getCategory().getCategoryName();
 
         return res;
     }
 
     private ProductDetailResponse toDetailResponse(Product p) {
         ProductDetailResponse res = new ProductDetailResponse();
-        res.productId = p.getProductId();
-        res.productName = p.getProductName();
-        res.productDescription = p.getProductDescription();
-        res.productPrice = p.getProductPrice();
-        res.productImage = p.getProductImage();
-        res.categoryName = p.getProductCategory().getCategoryName();
-        res.productStock = p.getProductStock();
+        res.productId = p.getId();
+        res.productName = p.getName();
+        res.productDescription = p.getDescription();
+        res.productPrice = p.getPrice();
+        res.categoryName = p.getCategory().getCategoryName();
+        res.productStock = p.getStock();
 
         return res;
     }
@@ -70,7 +68,7 @@ public class ProductService {
     }
 
     public ProductDetailResponse getProductByName(String name){
-        return productRepository.findProductByProductName(name)
+        return productRepository.findProductByName(name)
                 .stream()
                 .findFirst()
                 .map(this::toDetailResponse)
@@ -91,23 +89,21 @@ public class ProductService {
         }
 
         Product product = new Product();
-        product.setProductName(dto.getProductName());
-        product.setProductDescription(dto.getProductDescription());
-        product.setProductImage(dto.getProductImage());
-        product.setProductPrice(dto.getProductPrice());
-        product.setProductStock(dto.getProductStock());
-        product.setProductCategory(category);
+        product.setName(dto.getProductName());
+        product.setDescription(dto.getProductDescription());
+        product.setPrice(dto.getProductPrice());
+        product.setStock(dto.getProductStock());
+        product.setCategory(category);
         product.setSeller(seller);
 
         Product saved = productRepository.save(product);
 
         ProductDetailResponse res = new ProductDetailResponse();
-        res.productId = saved.getProductId();
-        res.productName = saved.getProductName();
-        res.productDescription = saved.getProductDescription();
-        res.productImage = saved.getProductImage();
-        res.productStock = saved.getProductStock();
-        res.productPrice = saved.getProductPrice();
+        res.productId = saved.getId();
+        res.productName = saved.getName();
+        res.productDescription = saved.getDescription();
+        res.productStock = saved.getStock();
+        res.productPrice = saved.getPrice();
         res.categoryName = category.getCategoryName();
         return res;
     }
@@ -120,7 +116,7 @@ public class ProductService {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Seller not found");
         }
 
-        cartItemRepository.deleteByProduct_ProductId(id);
+        cartItemRepository.deleteByProduct_Id(id);
 
         productRepository.delete(product);
     }
@@ -134,25 +130,22 @@ public class ProductService {
         }
 
         if (dto.productName != null)
-            product.setProductName(dto.productName);
+            product.setName(dto.productName);
 
         if (dto.productDescription != null)
-            product.setProductDescription(dto.productDescription);
-
-        if (dto.productImage != null)
-            product.setProductImage(dto.productImage);
+            product.setDescription(dto.productDescription);
 
         if (dto.productStock != null)
-            product.setProductStock(dto.productStock);
+            product.setStock(dto.productStock);
 
         if (dto.productPrice != null)
-            product.setProductPrice(dto.productPrice);
+            product.setPrice(dto.productPrice);
 
         if (dto.categoryId != null) {
             Category category = categoryRepository.findById(dto.categoryId)
                     .orElseThrow(() -> new ResponseStatusException(
                             HttpStatus.NOT_FOUND, "Category not found with id: " + dto.categoryId));
-            product.setProductCategory(category);
+            product.setCategory(category);
         }
 
         return toDetailResponse(product);

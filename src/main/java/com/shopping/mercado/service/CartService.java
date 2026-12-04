@@ -58,12 +58,12 @@ public class CartService {
 
         // Check if product already in cart
         boolean productExists = cart.getCartItems().stream()
-                .anyMatch(item -> item.getProduct().getProductId().equals(product.getProductId()));
+                .anyMatch(item -> item.getProduct().getId().equals(product.getId()));
 
         if (productExists) {
             // Update quantity if product already exists
             cart.getCartItems().stream()
-                    .filter(item -> item.getProduct().getProductId().equals(product.getProductId()))
+                    .filter(item -> item.getProduct().getId().equals(product.getId()))
                     .forEach(item -> item.setQuantity(item.getQuantity() + request.quantity));
         } else {
             // Add new item
@@ -131,11 +131,10 @@ public class CartService {
 
         ProductListResponse productResponse = new ProductListResponse();
         Product product = cartItem.getProduct();
-        productResponse.setProductId(product.getProductId());
-        productResponse.setProductName(product.getProductName());
-        productResponse.setProductPrice(product.getProductPrice());
-        productResponse.setProductImage(product.getProductImage());
-        productResponse.setProductCategory(product.getProductCategory().getCategoryName());
+        productResponse.setProductId(product.getId());
+        productResponse.setProductName(product.getName());
+        productResponse.setProductPrice(product.getPrice());
+        productResponse.setProductCategory(product.getCategory().getCategoryName());
 
         response.setProduct(productResponse);
         return response;
