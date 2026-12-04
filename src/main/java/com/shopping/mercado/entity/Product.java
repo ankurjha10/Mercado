@@ -8,7 +8,7 @@ import org.hibernate.annotations.UuidGenerator;
 
 import java.math.BigDecimal;
 import java.time.Instant;
-import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -45,9 +45,8 @@ public class Product {
     @PositiveOrZero
     private BigDecimal price;
 
-    @NotBlank
     @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<ProductImages> image;
+    private List<ProductImages> image = new ArrayList<>();
 
     @CreationTimestamp
     private Instant createdAt;

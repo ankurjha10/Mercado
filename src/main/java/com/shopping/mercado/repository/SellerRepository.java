@@ -1,6 +1,8 @@
 package com.shopping.mercado.repository;
 
 import com.shopping.mercado.entity.Seller;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -14,4 +16,5 @@ public interface SellerRepository extends JpaRepository<Seller, UUID> {
     Optional<Seller> findByStoreName(String storeName);
     boolean existsByStoreNameAndSellerIdNot(String storeName, UUID sellerId);
     boolean existsByGstNumberAndSellerIdNot(String gstNumber, UUID sellerId);
+    Page<Seller> findByIsVerified(boolean isVerified, Pageable pageable);
 }

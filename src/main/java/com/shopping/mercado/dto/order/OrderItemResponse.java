@@ -16,6 +16,8 @@ public class OrderItemResponse {
     private UUID productId;
     private String productName;
     private String productImage;
+    private UUID sellerId;
+    private String orderStatus;
     private BigDecimal priceAtPurchase;
     private Integer quantity;
     private BigDecimal subtotal;

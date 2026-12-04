@@ -46,18 +46,18 @@ public class CategoryService {
     }
 
 
+    @Transactional
+    @CacheEvict(value = "categories", allEntries = true)
     public CategoryListResponse addCategory(CreateCategoryRequest dto) {
-        Category category =  new Category();
-        category.setCategoryName(dto.categoryName);
-         category.setCategoryDescription(dto.categoryDescription);
+        if (categoryRepository.findCategoriesByCategoryName(dto.categoryName.trim()).isPresent()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Category already exists: " + dto.categoryName);
+        }
+        Category category = new Category();
+        category.setCategoryName(dto.categoryName.trim());
+        category.setCategoryDescription(dto.categoryDescription.trim());
         Category saved = categoryRepository.save(category);
 
-        CategoryListResponse res = new CategoryListResponse();
-        res.categoryId = saved.getCategoryId();
-        res.categoryName = saved.getCategoryName();
-        res.categoryDescription = saved.getCategoryDescription();
-
-        return res;
+        return toListResponse(saved);
     }
 
     @Cacheable(value = "categories", key = "#id", condition = "#id != null")
@@ -85,22 +85,22 @@ public class CategoryService {
     }
 
     @Transactional
-    @CacheEvict(value = "categories", allEntries = true)
+    @CacheEvict(value = {"categories", "products"}, allEntries = true)
     public void deleteCategoryById(UUID id) {
         Category category = categoryRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Category not found with id: " + id));
         categoryRepository.delete(category);
     }
 
     @Transactional
-    @CacheEvict(value = "categories", allEntries = true)
+    @CacheEvict(value = {"categories", "products"}, allEntries = true)
     public CategoryListResponse updateCategory(UUID id, UpdateCategoryRequest dto) {
         Category category = categoryRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Category not found with id: " + id));
 
-        if (dto.categoryName != null)
-            category.setCategoryName(dto.categoryName);
+        if (dto.categoryName != null && !dto.categoryName.isBlank())
+            category.setCategoryName(dto.categoryName.trim());
 
-        if (dto.categoryDescription != null)
-            category.setCategoryDescription(dto.categoryDescription);
+        if (dto.categoryDescription != null && !dto.categoryDescription.isBlank())
+            category.setCategoryDescription(dto.categoryDescription.trim());
 
         categoryRepository.save(category);
         return toListResponse(category);
