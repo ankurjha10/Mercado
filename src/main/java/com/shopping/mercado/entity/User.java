@@ -25,16 +25,21 @@ public class User {
     @UuidGenerator
     private UUID userId;
 
+    private String name;
+
     @JoinColumn(unique = true)
+    @Column(unique = true, nullable = false)
     private String username;
 
     @NotBlank
     private String password;
 
     @NotBlank
+    @Column(unique = true, nullable = false)
     private String email;
 
     @NotBlank
+    @Column(unique = true, nullable = false)
     private String phoneNumber;
 
     @Enumerated(EnumType.STRING)

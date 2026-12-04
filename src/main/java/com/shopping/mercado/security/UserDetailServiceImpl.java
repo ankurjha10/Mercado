@@ -16,13 +16,9 @@ public class UserDetailServiceImpl implements UserDetailsService {
     private final UserRepository userRepository;
 
     @Override
-    public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        User  user = userRepository.findByUsername(username);
-
-        if (user == null) {
-            System.out.println("User not found");
-            throw new UsernameNotFoundException("User not found");
-        }
+    public UserDetails loadUserByUsername(String identifier) throws UsernameNotFoundException {
+        User  user = userRepository.findByIdentifier(identifier)
+                .orElseThrow(() -> new UsernameNotFoundException(identifier));
 
         return new UserPrincipal(user);
     }

@@ -61,6 +61,7 @@ public class AuthService {
 
         try {
             User newUser = User.builder()
+                    .name(signUpRequest.getName())
                     .username(signUpRequest.getUsername().trim())
                     .email(signUpRequest.getEmail().trim())
                     .password(passwordEncoder.encode(signUpRequest.getPassword()))
@@ -81,6 +82,7 @@ public class AuthService {
 
             RegisterResponse res = new RegisterResponse();
             res.setId(savedUser.getUserId());
+            res.setName(savedUser.getName());
             res.setUsername(savedUser.getUsername());
             res.setEmail(savedUser.getEmail());
             res.setPhoneNumber(savedUser.getPhoneNumber());
@@ -93,10 +95,9 @@ public class AuthService {
     }
 
     public LoginResponse login(LoginRequest loginRequest) {
-        System.out.println("LOGIN METHOD HIT");
 
         try {
-            if (loginRequest.getUsername() == null || loginRequest.getUsername().trim().isEmpty()) {
+            if (loginRequest.getIdentifier() == null || loginRequest.getIdentifier().trim().isEmpty()) {
                 throw new IllegalArgumentException("Username cannot be empty");
             }
             if (loginRequest.getPassword() == null || loginRequest.getPassword().trim().isEmpty()) {
@@ -105,7 +106,7 @@ public class AuthService {
 
             Authentication authentication = authManager.authenticate(
                     new UsernamePasswordAuthenticationToken(
-                            loginRequest.getUsername().trim(),
+                            loginRequest.getIdentifier().trim(),
                             loginRequest.getPassword()
                     )
             );
