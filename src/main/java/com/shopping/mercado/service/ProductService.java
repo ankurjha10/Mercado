@@ -1,25 +1,24 @@
 package com.shopping.mercado.service;
 
+import com.shopping.mercado.dto.product.*;
+import com.shopping.mercado.entity.ProductImages;
 import com.shopping.mercado.entity.Seller;
-import com.shopping.mercado.repository.CartItemRepository;
-import com.shopping.mercado.repository.SellerRepository;
+import com.shopping.mercado.repository.*;
 import jakarta.transaction.Transactional;
 import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
-import com.shopping.mercado.dto.product.CreateProductRequest;
-import com.shopping.mercado.dto.product.ProductDetailResponse;
-import com.shopping.mercado.dto.product.ProductListResponse;
-import com.shopping.mercado.dto.product.UpdateProductRequest;
 import com.shopping.mercado.entity.Category;
 import com.shopping.mercado.entity.Product;
-import com.shopping.mercado.repository.CategoryRepository;
-import com.shopping.mercado.repository.ProductRepository;
 
+import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @Service
@@ -30,6 +29,8 @@ public class ProductService {
     private final CategoryRepository categoryRepository;
     private final SellerRepository sellerRepository;
     private final CartItemRepository cartItemRepository;
+    private final CloudinaryService cloudinaryService;
+    private final ProductImageRepository productImageRepository;
 
     private static final String PRODUCT_NOT_FOUND = "Product not found with id: ";
 
@@ -149,5 +150,35 @@ public class ProductService {
         }
 
         return toDetailResponse(product);
+    }
+
+    public UploadImageResponse addProductImages(Product product, List<MultipartFile> files) throws IOException {
+
+        UploadImageResponse response = null;
+
+        for(int i = 0; i < files.size(); i++) {
+
+            MultipartFile file = files.get(i);
+
+            Map result = cloudinaryService.upload(file, "mercado/products");
+
+            ProductImages image = ProductImages.builder()
+                    .product(product)
+                    .imageUrl((String) result.get("secure_url"))
+                    .publicId((String) result.get("public_id"))
+                    .displayOrder(i)
+                    .isPrimary(i == 0)
+                    .build();
+
+            ProductImages savedImage = productImageRepository.save(image);
+
+            response = new UploadImageResponse(
+                    savedImage.getId(),
+                    savedImage.getImageUrl(),
+                    savedImage.getDisplayOrder(),
+                    savedImage.getIsPrimary()
+            );
+        }
+        return response;
     }
 }

@@ -1,20 +1,17 @@
 package com.shopping.mercado.security;
 
 import com.shopping.mercado.entity.User;
-import com.shopping.mercado.repository.UserRepository;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.stereotype.Component;
 
 import javax.crypto.SecretKey;
 import java.util.Date;
-import java.util.UUID;
 
 @Component
 public class AuthUtil {
@@ -38,7 +35,7 @@ public class AuthUtil {
                 .subject(user.getUsername())
                 .claim("userId", user.getUserId().toString())
                 .issuedAt(new Date())
-                .expiration(new Date(System.currentTimeMillis() + 60 * 60 * 1000))
+                .expiration(new Date(System.currentTimeMillis() + 60 * 60 * 10000))
                 .signWith(getSecretKey())
                 .compact();
     }
